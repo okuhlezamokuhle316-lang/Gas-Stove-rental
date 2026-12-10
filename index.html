@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thando's Gas Stove for Hire — Quote Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f5f7;
+      margin: 0;
+      padding: 20px;
+      color: #1f2937;
+    }
+    .card {
+      max-width: 460px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+    }
+    .subtitle {
+      margin: 0 0 18px;
+      color: #4b5563;
+      font-size: 0.92rem;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 12px 0 6px;
+      font-size: 0.92rem;
+    }
+    select, input, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .summary {
+      margin-top: 18px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .total {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #0f766e;
+      margin-top: 6px;
+    }
+    button {
+      margin-top: 12px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #115e59;
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: #0f766e;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Thando's Gas Stove for Hire</h1>
+    <p class="subtitle">Instant rental quote &amp; WhatsApp booking message</p>
+
+    <label for="packageType">Package Option</label>
+    <select id="packageType" onchange="updateQuote()">
+      <option value="standard" data-rate="250">Gas Stove + Cylinder (R250 / day)</option>
+      <option value="full" data-rate="700">Gas Stove + Full Cylinder Package (R700)</option>
+    </select>
+
+    <label for="days">Number of Days</label>
+    <input id="days" type="number" min="1" value="1" oninput="updateQuote()" />
+
+    <label for="delivery">Area / Delivery Option</label>
+    <select id="delivery" onchange="updateQuote()">
+      <option value="0">Duduza Local / Pickup (R0)</option>
+      <option value="50">Nearby East Rand Delivery (R50)</option>
+      <option value="100">Extended Delivery (R100)</option>
+    </select>
+
+    <div class="summary">
+      <div>Estimated Total:</div>
+      <div class="total" id="totalDisplay">R250</div>
+    </div>
+
+    <label for="quoteText">WhatsApp Booking Message</label>
+    <textarea id="quoteText" rows="4" readonly></textarea>
+
+    <button type="button" onclick="copyQuote()">Copy Quote Message</button>
+    <div class="status" id="statusMsg"></div>
+  </div>
+
+  <script>
+    function updateQuote() {
+      const pkgSelect = document.getElementById("packageType");
+      const pkgText = pkgSelect.options[pkgSelect.selectedIndex].text;
+      const rate = Number(pkgSelect.options[pkgSelect.selectedIndex].dataset.rate);
+      const days = Math.max(1, Number(document.getElementById("days").value) || 1);
+      const delivery = Number(document.getElementById("delivery").value);
+      const delText = document.getElementById("delivery").options[document.getElementById("delivery").selectedIndex].text;
+
+      const total = (rate * days) + delivery;
+      document.getElementById("totalDisplay").textContent = "R" + total;
+
+      document.getElementById("quoteText").value =
+        "Hi Thando, I'd like to book: " + pkgText +
+        " for " + days + " day(s). " +
+        "Delivery: " + delText + ". " +
+        "Estimated Total: R" + total + ".";
+    }
+
+    function copyQuote() {
+      const box = document.getElementById("quoteText");
+      box.select();
+      box.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(box.value).then(() => {
+        document.getElementById("statusMsg").textContent = "Quote message copied!";
+      }).catch(() => {
+        document.execCommand("copy");
+        document.getElementById("statusMsg").textContent = "Quote message copied!";
+      });
+    }
+
+    updateQuote();
+  </script>
+</body>
+</html>
